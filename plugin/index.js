@@ -525,6 +525,13 @@ module.exports = (app) => {
           { const: 'ship', title: "Ship's time" },
         ],
       },
+      mapTrackInterval: {
+        type: 'integer',
+        default: 300,
+        minimum: 1,
+        title: 'Map track interval (seconds)',
+        description: 'Position sampling interval for the map. Smaller values show more detail but load more history data. This does not change GPS recording or automatic log entry frequency.',
+      },
       logNotifications: {
         type: 'boolean',
         default: true,

@@ -6,6 +6,7 @@ import {
   CHART_MIRROR_MANIFEST_URL,
 } from '../helpers/charts';
 import { unwrapTrackPoints } from '../helpers/geo';
+import { trackHistoryUrl } from '../helpers/mapTrack';
 import ChartMap from './ChartMap';
 
 // localStorage key for the chart layer the user last picked, so revisits
@@ -91,7 +92,7 @@ function Map(props) {
   const layer = layers === null ? null : layers[activeLayer] || DEFAULT_LAYER;
   useEffect(() => {
     if (entries.length < 2) {
-      return;
+      return undefined;
     }
     const days = entries.reduce((arr, e) => {
       const date = e.datetime.substr(0, 10);
@@ -101,14 +102,13 @@ function Map(props) {
       return arr;
     }, []);
     const from = entries[0].datetime;
-    const resolution = 300; // Position every 5min
+    let cancelled = false;
     // History API is v2 and ranges are duration-based (seconds back from
     // now, see /signalk/v2/api/history/values in signalk-history-sqlite)
-    const duration = Math.ceil((Date.now() - Date.parse(from)) / 1000);
-    fetch(`/signalk/v2/api/history/values?duration=${duration}&paths=navigation.position&resolution=${resolution}`)
+    fetch(trackHistoryUrl(from, props.trackInterval))
       .then((res) => res.json())
       .then((positions) => {
-        if (!positions.data || !positions.data.length) {
+        if (cancelled || !positions.data || !positions.data.length) {
           return;
         }
         let prev;
@@ -139,7 +139,8 @@ function Map(props) {
         setPoints(unwrapTrackPoints(pts));
       })
       .catch(() => {});
-  }, [props.entries]);
+    return () => { cancelled = true; };
+  }, [props.entries, props.trackInterval]);
   const selectLayer = (idx) => {
     setActiveLayer(idx);
     rememberChartLayer(layers[idx]);

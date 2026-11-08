@@ -36,6 +36,16 @@ self-hosted Signal K setups often trigger, so installing the charts plugin (or a
 Registering sail changes:
 ![Sails editor](https://user-images.githubusercontent.com/3346/222392061-6760eb71-93a8-4c99-b47b-a9f2fd7b1c54.png)
 
+### Map track detail
+
+In Signal K's **Plugin Config → Logbook**, **Map track interval (seconds)** controls
+the History API position sampling used to draw tracks. The default is 300 seconds
+(five minutes), preserving the existing behavior. Choose a smaller interval, such
+as 1 or 10 seconds, to follow turns more closely; this loads more history data.
+The minimum is 1 second. Detail is limited by the positions your history provider
+has recorded: this setting does not change GPS recording or automatic log entry
+frequency, and cannot recover missing observations.
+
 ## Data storage and format
 
 This logbook app writes the logs to disk using [YAML format](https://en.wikipedia.org/wiki/YAML) which combines machine readability with at least some degree of human readability.
