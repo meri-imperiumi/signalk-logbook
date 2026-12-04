@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { DEFAULT_MAP_TRACK_INTERVAL, mapTrackInterval } from '../helpers/mapTrack';
 import {
   Row,
   Col,
@@ -91,6 +92,7 @@ function AppPanel(props) {
   // unitpreferences API; rendering then falls back to nautical units.
   const [unitPrefs, setUnitPrefs] = useState(null);
   const [timezone, setTimezone] = useState('UTC');
+  const [trackInterval, setTrackInterval] = useState(DEFAULT_MAP_TRACK_INTERVAL);
   // Ship's time offset from environment.time.timezoneOffset, published
   // by signalk-ships-time in (-)hhmm encoding, e.g. 1300 → UTC+13
   const [timezoneOffset, setTimezoneOffset] = useState(null);
@@ -249,6 +251,7 @@ function AppPanel(props) {
         if (!v.configuration) {
           return;
         }
+        setTrackInterval(mapTrackInterval(v.configuration.mapTrackInterval));
         if (v.configuration.displayTimeZone) {
           setTimezone(v.configuration.displayTimeZone);
         }
@@ -421,7 +424,7 @@ function AppPanel(props) {
               { activeTab === 'book' ? <Logbook entries={data.entries} displayTimeZone={displayTimeZone} editEntry={setEditEntry} addEntry={() => setAddEntry({ ago: 0, category: 'navigation' })} /> : null }
             </TabPane>
             <TabPane tabId="map">
-              { activeTab === 'map' ? <Map entries={data.entries} editEntry={setEditEntry} viewEntry={setViewEntry} /> : null }
+              { activeTab === 'map' ? <Map entries={data.entries} trackInterval={trackInterval} editEntry={setEditEntry} viewEntry={setViewEntry} /> : null }
             </TabPane>
           </TabContent>
         </Col>
